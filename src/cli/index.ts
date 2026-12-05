@@ -8,6 +8,7 @@ import { registerLocalSkills } from './commands/local-skills.js';
 import { registerList, registerStatus, registerStatusline } from './commands/misc.js';
 import { registerReset } from './commands/reset.js';
 import { registerUninstall } from './commands/uninstall.js';
+import { registerSelfUpdate } from './commands/self-update.js';
 import { registerUpdate } from './commands/update.js';
 
 const withGlobalOptions = (command: Command): Command =>
@@ -24,6 +25,7 @@ const program = new Command()
 
 registerInstall(program, withGlobalOptions);
 registerUpdate(program, withGlobalOptions);
+registerSelfUpdate(program, withGlobalOptions);
 registerUninstall(program, withGlobalOptions);
 registerReset(program, withGlobalOptions);
 registerStatusline(program, withGlobalOptions);

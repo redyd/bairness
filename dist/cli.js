@@ -1350,6 +1350,24 @@ function registerUninstall(program2, withGlobalOptions2) {
   });
 }
 
+// src/cli/commands/self-update.ts
+var REPO = "git+ssh://git@github.com/redyd/bairness.git";
+function registerSelfUpdate(program2, withGlobalOptions2) {
+  withGlobalOptions2(program2.command("self-update")).description("update bairness itself from its git repository").option("--ref <ref>", "tag, branch or commit to install (default: main)").action(async (options) => {
+    applyGlobalOptions(options);
+    const source = options.ref ? `${REPO}#${options.ref}` : REPO;
+    log.step(`Installing ${source}`);
+    const result = await run("npm", ["install", "-g", "--install-links", source]);
+    if (!result.ok) {
+      log.fail(failureReason(result));
+      process.exitCode = 1;
+      return;
+    }
+    const version = await run("bairness", ["--version"], { mutates: false });
+    log.ok(`bairness ${version.stdout.trim() || "updated"}`);
+  });
+}
+
 // src/cli/commands/update.ts
 import pc7 from "picocolors";
 function registerUpdate(program2, withGlobalOptions2) {
@@ -1387,6 +1405,7 @@ var withGlobalOptions = (command) => command.option("-a, --agents <list>", "agen
 var program = new Command().name("bairness").description("Set up AI coding agents (Claude Code, Codex, Antigravity): skills, plugins, MCP servers, tools, status line").version(JSON.parse(fs17.readFileSync(path18.join(PACKAGE_ROOT, "package.json"), "utf8")).version);
 registerInstall(program, withGlobalOptions);
 registerUpdate(program, withGlobalOptions);
+registerSelfUpdate(program, withGlobalOptions);
 registerUninstall(program, withGlobalOptions);
 registerReset(program, withGlobalOptions);
 registerStatusline(program, withGlobalOptions);

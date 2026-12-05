@@ -13,10 +13,12 @@ Needs SSH access to the repo. `--install-links` is required: without it npm link
 ### Updating bairness
 
 ```bash
-npm install -g --install-links git+ssh://git@github.com/redyd/bairness.git          # latest main
-npm install -g --install-links git+ssh://git@github.com/redyd/bairness.git#v0.2.0   # a tagged release
+bairness self-update                # latest main
+bairness self-update --ref v0.2.0   # a tag, branch or commit
 bairness --version
 ```
+
+`self-update` runs `npm install -g --install-links git+ssh://git@github.com/redyd/bairness.git[#ref]`.
 
 To publish a release: bump `version` in `package.json`, run `npm run build` (dist/ is committed), commit, `git tag v0.2.0 && git push --tags`.
 `bairness update` updates what bairness installed (skills, plugins, tools), not bairness itself.
@@ -32,6 +34,7 @@ write them in a clone of this repo and push them, or work from a clone (`npm ins
 | `bairness install -y` | Same, non-interactive, with the defaults from `catalog.toml` |
 | `bairness install --reset` | Wipe the current local setup first, then install |
 | `bairness update` | Update everything bairness installed |
+| `bairness self-update [--ref v0.2.0]` | Update bairness itself from the git repo |
 | `bairness uninstall [--items a,b] [--purge-memory]` | Remove what bairness installed, restore the original status line |
 | `bairness reset` | Remove local skills, plugins, MCP servers and status lines (see below) |
 | `bairness statusline [--capture] [--remove]` | Install or remove only the status line |
