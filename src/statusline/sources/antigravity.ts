@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -31,33 +31,44 @@ export function bucketsToLimits(raw: unknown, groupName?: string): Limit[] {
   });
 }
 
-function readFreshCache(): Json | undefined {
+function isFresh(): boolean {
   try {
-    return Date.now() - fs.statSync(USAGE_CACHE).mtimeMs < USAGE_CACHE_TTL_MS ? readJsonFile(USAGE_CACHE) : undefined;
+    return Date.now() - fs.statSync(USAGE_CACHE).mtimeMs < USAGE_CACHE_TTL_MS;
   } catch {
-    return undefined;
+    return false;
   }
 }
 
-/** Fallback when the payload has no quotas: `agy usage --json`, cached for 2 minutes. */
-function usageFromCli(): Limit[] {
-  let data = readFreshCache();
-  if (!data) {
-    try {
-      const output = execFileSync('agy', ['usage', '--json'], {
-        timeout: 4000,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        shell: process.platform === 'win32',
-      });
-      data = JSON.parse(output) as Json;
-      fs.mkdirSync(path.dirname(USAGE_CACHE), { recursive: true });
-      fs.writeFileSync(USAGE_CACHE, output);
-    } catch {
-      data = readJsonFile(USAGE_CACHE); // a stale value beats nothing
-    }
+// Runs detached: `agy usage` takes ~5 s, longer than agy lets a status line run.
+const REFRESH_SCRIPT = `
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const [file] = process.argv.slice(1);
+try {
+  const out = execFileSync('agy', ['usage', '--json'], { timeout: 60000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], shell: process.platform === 'win32' });
+  JSON.parse(out);
+  fs.writeFileSync(file + '.tmp', out);
+  fs.renameSync(file + '.tmp', file);
+} catch {}
+`;
+
+/** Start a background refresh; touch the cache first so the next refreshes don't start another one. */
+function refreshInBackground(): void {
+  try {
+    fs.mkdirSync(path.dirname(USAGE_CACHE), { recursive: true });
+    const now = new Date();
+    if (fs.existsSync(USAGE_CACHE)) fs.utimesSync(USAGE_CACHE, now, now);
+    else fs.writeFileSync(USAGE_CACHE, '{}');
+    spawn(process.execPath, ['-e', REFRESH_SCRIPT, USAGE_CACHE], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  } catch {
+    // never break the status line
   }
-  const groups = get(data, 'command.data.groups');
+}
+
+/** Fallback when the payload has no quotas: `agy usage --json`, cached, refreshed every 2 minutes in the background. */
+function usageFromCli(): Limit[] {
+  if (!isFresh()) refreshInBackground();
+  const groups = get(readJsonFile(USAGE_CACHE), 'command.data.groups');
   return Array.isArray(groups) ? groups.flatMap((g) => (isObject(g) ? bucketsToLimits(g.buckets, text(g.name)) : [])) : [];
 }
 

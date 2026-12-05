@@ -89,7 +89,7 @@ function readJsonFile(file) {
 }
 
 // src/statusline/sources/antigravity.ts
-import { execFileSync } from "child_process";
+import { spawn } from "child_process";
 import fs3 from "fs";
 import os from "os";
 import path2 from "path";
@@ -148,31 +148,37 @@ function bucketsToLimits(raw, groupName) {
     return [{ label, usedPercent, resetsAt: date(pick(bucket, "reset_time", "resetTime", "resets_at")) }];
   });
 }
-function readFreshCache() {
+function isFresh() {
   try {
-    return Date.now() - fs3.statSync(USAGE_CACHE).mtimeMs < USAGE_CACHE_TTL_MS ? readJsonFile(USAGE_CACHE) : void 0;
+    return Date.now() - fs3.statSync(USAGE_CACHE).mtimeMs < USAGE_CACHE_TTL_MS;
   } catch {
-    return void 0;
+    return false;
+  }
+}
+var REFRESH_SCRIPT = `
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const [file] = process.argv.slice(1);
+try {
+  const out = execFileSync('agy', ['usage', '--json'], { timeout: 60000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], shell: process.platform === 'win32' });
+  JSON.parse(out);
+  fs.writeFileSync(file + '.tmp', out);
+  fs.renameSync(file + '.tmp', file);
+} catch {}
+`;
+function refreshInBackground() {
+  try {
+    fs3.mkdirSync(path2.dirname(USAGE_CACHE), { recursive: true });
+    const now = /* @__PURE__ */ new Date();
+    if (fs3.existsSync(USAGE_CACHE)) fs3.utimesSync(USAGE_CACHE, now, now);
+    else fs3.writeFileSync(USAGE_CACHE, "{}");
+    spawn(process.execPath, ["-e", REFRESH_SCRIPT, USAGE_CACHE], { detached: true, stdio: "ignore", windowsHide: true }).unref();
+  } catch {
   }
 }
 function usageFromCli() {
-  let data = readFreshCache();
-  if (!data) {
-    try {
-      const output = execFileSync("agy", ["usage", "--json"], {
-        timeout: 4e3,
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "ignore"],
-        shell: process.platform === "win32"
-      });
-      data = JSON.parse(output);
-      fs3.mkdirSync(path2.dirname(USAGE_CACHE), { recursive: true });
-      fs3.writeFileSync(USAGE_CACHE, output);
-    } catch {
-      data = readJsonFile(USAGE_CACHE);
-    }
-  }
-  const groups = get(data, "command.data.groups");
+  if (!isFresh()) refreshInBackground();
+  const groups = get(readJsonFile(USAGE_CACHE), "command.data.groups");
   return Array.isArray(groups) ? groups.flatMap((g) => isObject(g) ? bucketsToLimits(g.buckets, text(g.name)) : []) : [];
 }
 function splitModel(raw) {
