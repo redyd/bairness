@@ -1357,7 +1357,7 @@ function registerSelfUpdate(program2, withGlobalOptions2) {
     applyGlobalOptions(options);
     const source = options.ref ? `${REPO}#${options.ref}` : REPO;
     log.step(`Installing ${source}`);
-    const result = await run("npm", ["install", "-g", ...await globalPrefixArgs(), "--install-links", source]);
+    const result = await run("npm", ["install", "-g", ...await globalPrefixArgs(), "--install-links", "--allow-git=all", source]);
     if (!result.ok) {
       log.fail(failureReason(result));
       process.exitCode = 1;

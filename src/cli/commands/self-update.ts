@@ -18,7 +18,7 @@ export function registerSelfUpdate(program: Command, withGlobalOptions: (c: Comm
       const source = options.ref ? `${REPO}#${options.ref}` : REPO;
       log.step(`Installing ${source}`);
       // --install-links: without it npm links to a temporary clone that it then deletes.
-      const result = await run('npm', ['install', '-g', ...(await globalPrefixArgs()), '--install-links', source]);
+      const result = await run('npm', ['install', '-g', ...(await globalPrefixArgs()), '--install-links', '--allow-git=all', source]);
       if (!result.ok) {
         log.fail(failureReason(result));
         process.exitCode = 1;
