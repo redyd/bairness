@@ -11,7 +11,7 @@ export function statuslineCommand(agent: AgentId, capture: boolean): string {
 
 function copyScript(): void {
   if (!fs.existsSync(PATHS.statuslineBuild)) {
-    throw new Error(`${PATHS.statuslineBuild} not found: run "npm run build" first.`);
+    throw new Error(`${PATHS.statuslineBuild} not found: run "npm run bundle" first.`);
   }
   if (execSettings.dryRun) return;
   fs.mkdirSync(path.dirname(PATHS.statuslineScript), { recursive: true });

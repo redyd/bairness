@@ -20,7 +20,7 @@ bairness --version
 
 `self-update` reinstalls from the git repo, into `~/.local` when npm's global folder needs root.
 
-To publish a release: bump `version` in `package.json`, run `npm run build` (dist/ is committed), commit, `git tag v0.2.0 && git push --tags`.
+To publish a release: bump `version` in `package.json`, run `npm run bundle` (dist/ is committed), commit, `git tag v0.2.0 && git push --tags`.
 `bairness update` updates what bairness installed (skills, plugins, tools), not bairness itself.
 
 Your own skills (`bairness new-skill`) live in the `skills/` folder of the installed package, which a reinstall replaces:
@@ -116,7 +116,7 @@ Adding an agent means writing one adapter in `src/agents/` and registering it in
 ## Development
 
 ```bash
-npm run build      # dist/cli.js + dist/statusline.mjs
+npm run bundle     # dist/cli.js + dist/statusline.mjs (not "build": npm would then rebuild on git installs)
 npm test           # unit tests (TOML editing, status line, catalog)
 npm run typecheck
 ```

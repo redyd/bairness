@@ -1002,7 +1002,7 @@ function statuslineCommand(agent, capture) {
 }
 function copyScript() {
   if (!fs13.existsSync(PATHS.statuslineBuild)) {
-    throw new Error(`${PATHS.statuslineBuild} not found: run "npm run build" first.`);
+    throw new Error(`${PATHS.statuslineBuild} not found: run "npm run bundle" first.`);
   }
   if (execSettings.dryRun) return;
   fs13.mkdirSync(path15.dirname(PATHS.statuslineScript), { recursive: true });
