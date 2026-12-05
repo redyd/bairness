@@ -5,10 +5,10 @@ It installs skills, plugins, MCP servers, tools and a shared status line, and ca
 Works on Linux and Windows (Node.js 20+).
 
 ```bash
-npm install -g --install-links git+ssh://git@github.com/redyd/bairness.git   # then: bairness <command>
+npm install -g --prefix ~/.local --install-links git+ssh://git@github.com/redyd/bairness.git   # then: bairness <command>
 ```
 
-Needs SSH access to the repo. `--install-links` is required: without it npm links to a temporary clone that it then deletes. The built `dist/` is committed, so nothing is built at install time.
+No sudo: it goes to `~/.local` (`~/.local/bin` must be on your PATH) and uses your own SSH key. `--install-links` is required: without it npm links to a temporary clone that it then deletes. The built `dist/` is committed, so nothing is built at install time.
 
 ### Updating bairness
 
@@ -18,7 +18,7 @@ bairness self-update --ref v0.2.0   # a tag, branch or commit
 bairness --version
 ```
 
-`self-update` runs `npm install -g --install-links git+ssh://git@github.com/redyd/bairness.git[#ref]`.
+`self-update` reinstalls from the git repo, into `~/.local` when npm's global folder needs root.
 
 To publish a release: bump `version` in `package.json`, run `npm run build` (dist/ is committed), commit, `git tag v0.2.0 && git push --tags`.
 `bairness update` updates what bairness installed (skills, plugins, tools), not bairness itself.
