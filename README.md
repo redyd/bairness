@@ -8,7 +8,7 @@ Works on Linux and Windows (Node.js 20+).
 npm install -g git+ssh://git@github.com/redyd/bairness.git   # then: bairness <command>
 ```
 
-npm clones the repo and builds it (`prepare` script). Needs SSH access to the repo.
+Needs SSH access to the repo. The built `dist/` is committed, so nothing is built at install time.
 
 ### Updating bairness
 
@@ -18,7 +18,7 @@ npm install -g git+ssh://git@github.com/redyd/bairness.git#v0.2.0   # a tagged r
 bairness --version
 ```
 
-To publish a release: bump `version` in `package.json`, commit, `git tag v0.2.0 && git push --tags`.
+To publish a release: bump `version` in `package.json`, run `npm run build` (dist/ is committed), commit, `git tag v0.2.0 && git push --tags`.
 `bairness update` updates what bairness installed (skills, plugins, tools), not bairness itself.
 
 Your own skills (`bairness new-skill`) live in the `skills/` folder of the installed package, which a reinstall replaces:
