@@ -1,0 +1,160 @@
+# bairness catalog: everything the CLI can install.
+#
+# Common fields
+#   id           unique key (used by --items and stored in ~/.bairness/state.json)
+#   type         skill | plugin | mcp | tool
+#   name         label shown in menus
+#   description  one line
+#   default      pre-selected in the install menu
+#   agents       optional: restrict to some agents (claude, codex, antigravity)
+#   warning      optional: printed before installing
+#
+# Placeholders
+#   {bairness_home} -> ~/.bairness    {home} -> your home folder    {repo} -> this repository
+#   ${VAR}         -> environment variable (asked interactively when missing)
+
+# ============================================================== skills
+# Installed with: npx skills add <source> [--skill ...] -g -a <agents> -y, then post_install.
+
+[[item]]
+id = "my-skills"
+type = "skill"
+name = "My skills (./skills)"
+description = "Your own skills: skills/<name>/SKILL.md in this repository"
+source = "{repo}/skills"
+local = true
+default = true
+
+[[item]]
+id = "anthropic-skills"
+type = "skill"
+name = "Anthropic skills"
+description = "pdf, docx, xlsx, pptx, skill-creator, mcp-builder"
+source = "anthropics/skills"
+skills = ["pdf", "docx", "xlsx", "pptx", "skill-creator", "mcp-builder"]
+default = true
+
+[[item]]
+id = "impeccable"
+type = "skill"
+name = "Impeccable"
+description = "UI design vocabulary and /impeccable commands (supersedes Anthropic frontend-design)"
+source = "pbakaus/impeccable"
+skills = ["impeccable"]
+post_install = [["npx", "-y", "impeccable", "telemetry", "off"]]
+default = true
+
+[[item]]
+id = "shadcn"
+type = "skill"
+name = "shadcn/ui"
+description = "shadcn CLI, theming and registries; only activates in projects with components.json"
+source = "shadcn/ui"
+default = true
+
+[[item]]
+id = "modern-web-guidance"
+type = "skill"
+name = "Modern Web Guidance (Chrome)"
+description = "Web platform best practices and browser support (Baseline)"
+source = "GoogleChrome/modern-web-guidance"
+default = true
+
+[[item]]
+id = "vercel-agent-skills"
+type = "skill"
+name = "Vercel React skills"
+description = "React / Next.js performance and component composition patterns"
+source = "vercel-labs/agent-skills"
+skills = ["vercel-react-best-practices", "vercel-composition-patterns"]
+default = true
+
+[[item]]
+id = "prompt-master"
+type = "skill"
+name = "prompt-master"
+description = "Writes prompts for other AI tools; triggers only when asked"
+source = "nidhinjs/prompt-master"
+agents = ["codex", "antigravity"] # Claude already gets it from claude.ai sync
+default = true
+
+[[item]]
+id = "security-audit"
+type = "skill"
+name = "Security audit (Cloudflare)"
+description = "Security guidance by default, full audit on request (uses many sub-agents)"
+source = "cloudflare/security-audit-skill"
+skills = ["security-audit"]
+default = true
+
+# ============================================================== plugins
+# Native plugin installs, for items that ship hooks.
+
+[[item]]
+id = "ponytail"
+type = "plugin"
+name = "Ponytail"
+description = "Minimal, reuse-first coding style, with hooks that keep the mode across sessions"
+default = true
+  [item.claude]
+  marketplace = "DietrichGebert/ponytail"
+  plugin = "ponytail@ponytail"
+  [item.codex]
+  marketplace = "DietrichGebert/ponytail"
+  plugin = "ponytail@ponytail"
+  note = "Open /hooks in Codex and trust the two ponytail hooks."
+  [item.antigravity]
+  url = "https://github.com/DietrichGebert/ponytail"
+  plugin = "ponytail"
+  [item.setting]
+  file = "{home}/.config/ponytail/config.json"
+  key = "defaultMode"
+  prompt = "Default ponytail mode"
+  choices = ["lite", "full", "ultra"]
+  default = "lite"
+
+# ============================================================== MCP servers
+# claude mcp add -s user / codex mcp add / agy mcp add
+
+[[item]]
+id = "context7"
+type = "mcp"
+name = "context7"
+description = "Up-to-date library documentation"
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+default = true
+
+[[item]]
+id = "memory"
+type = "mcp"
+name = "memory (shared)"
+description = "Persistent memory shared by all agents (~/.bairness/memory.jsonl)"
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-memory"]
+env = { MEMORY_FILE_PATH = "{bairness_home}/memory.jsonl" }
+default = true
+
+# ============================================================== tools
+# npm install -g <npm> (into ~/.local when the global folder needs root), then post_install,
+# then the skill from skill_source. Updating reinstalls @latest.
+
+[[item]]
+id = "agent-browser"
+type = "tool"
+name = "agent-browser"
+description = "Browser automation CLI for agents (replaces Playwright MCP)"
+npm = "agent-browser"
+post_install = [["agent-browser", "install"]]
+skill_source = "vercel-labs/agent-browser"
+note_linux = "If Chrome fails to start: agent-browser install --with-deps (needs sudo)."
+default = true
+
+[[item]]
+id = "opensrc"
+type = "tool"
+name = "opensrc"
+description = "Gives agents the source code of npm / PyPI / crates packages"
+npm = "opensrc"
+skill_source = "vercel-labs/opensrc"
+default = true

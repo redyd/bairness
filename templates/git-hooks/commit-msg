@@ -1,0 +1,17 @@
+#!/bin/sh
+# bairness: remove AI attribution from commit messages, then run the repository's own commit-msg hook.
+msg_file="$1"
+
+awk '
+{ line = tolower($0) }
+line ~ /^co-authored-by:.*(claude|codex|openai|anthropic|gemini|antigravity|copilot|cursor|devin|windsurf)/ { next }
+line ~ /generated (with|by) .*(claude|codex|gemini|antigravity|copilot|cursor)/ { next }
+{ lines[++n] = $0 }
+END {
+  while (n > 0 && lines[n] ~ /^[[:space:]]*$/) n--
+  for (i = 1; i <= n; i++) print lines[i]
+}' "$msg_file" > "$msg_file.bairness" && mv "$msg_file.bairness" "$msg_file"
+
+repo_hook="$(git rev-parse --git-common-dir)/hooks/commit-msg"
+if [ -x "$repo_hook" ]; then exec "$repo_hook" "$@"; fi
+exit 0
