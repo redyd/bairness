@@ -1,0 +1,38 @@
+{
+  "name": "bairness",
+  "version": "0.1.0",
+  "description": "Setup CLI for AI coding agents (Claude Code, Codex, Antigravity): skills, plugins, MCP servers, tools and status line.",
+  "type": "module",
+  "bin": {
+    "bairness": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "catalog.toml",
+    "skills",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "prepare": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "commander": "^15.1.0",
+    "execa": "^10.2.1",
+    "picocolors": "^1.1.1",
+    "smol-toml": "^1.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
