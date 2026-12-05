@@ -5,16 +5,16 @@ It installs skills, plugins, MCP servers, tools and a shared status line, and ca
 Works on Linux and Windows (Node.js 20+).
 
 ```bash
-npm install -g git+ssh://git@github.com/redyd/bairness.git   # then: bairness <command>
+npm install -g --install-links git+ssh://git@github.com/redyd/bairness.git   # then: bairness <command>
 ```
 
-Needs SSH access to the repo. The built `dist/` is committed, so nothing is built at install time.
+Needs SSH access to the repo. `--install-links` is required: without it npm links to a temporary clone that it then deletes. The built `dist/` is committed, so nothing is built at install time.
 
 ### Updating bairness
 
 ```bash
-npm install -g git+ssh://git@github.com/redyd/bairness.git          # latest main
-npm install -g git+ssh://git@github.com/redyd/bairness.git#v0.2.0   # a tagged release
+npm install -g --install-links git+ssh://git@github.com/redyd/bairness.git          # latest main
+npm install -g --install-links git+ssh://git@github.com/redyd/bairness.git#v0.2.0   # a tagged release
 bairness --version
 ```
 
