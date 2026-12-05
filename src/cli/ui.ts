@@ -96,10 +96,6 @@ export function createPrompter(interactive: boolean): Prompter {
       const value = unlessCancelled(await p.password({ message: `${name} (leave empty to skip)` }));
       return value || undefined;
     },
-    async choice(message, choices, initial) {
-      if (!interactive) return initial;
-      return unlessCancelled(await p.select({ message, options: choices.map((c) => ({ value: c, label: c })), initialValue: initial }));
-    },
   };
 }
 

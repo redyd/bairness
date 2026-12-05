@@ -32,20 +32,11 @@ export interface PluginTarget {
   note?: string;
 }
 
-export interface PluginSetting {
-  file: string;
-  key: string;
-  prompt: string;
-  choices: string[];
-  default: string;
-}
-
 export interface PluginItem extends BaseItem {
   type: 'plugin';
   claude?: PluginTarget;
   codex?: PluginTarget;
   antigravity?: PluginTarget;
-  setting?: PluginSetting;
 }
 
 export interface McpItem extends BaseItem {

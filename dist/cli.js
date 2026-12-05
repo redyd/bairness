@@ -683,16 +683,8 @@ var mcpInstaller = {
 };
 
 // src/installers/plugin.ts
-async function applySetting(setting, prompter) {
-  const file = expandPaths(setting.file);
-  const current = readJsonObject(file)[setting.key];
-  const initial = typeof current === "string" ? current : setting.default;
-  const value = await prompter.choice(setting.prompt, setting.choices, initial);
-  setJsonKey(file, setting.key, value);
-  return `${setting.key} = ${value} (${file})`;
-}
 var pluginInstaller = {
-  async install(item, agents, ctx) {
+  async install(item, agents) {
     const result = await perAgent(agents, async (agent) => {
       const r = await AGENTS[agent].installPlugin(item[agent]);
       return { ok: r.ok, reason: failureReason(r) };
@@ -701,7 +693,6 @@ var pluginInstaller = {
       const note = item[agent]?.note;
       if (note) result.notes.push(`${AGENTS[agent].label}: ${note}`);
     }
-    if (item.setting && result.succeeded.length > 0) result.notes.push(await applySetting(item.setting, ctx.prompter));
     return result;
   },
   update: (item, agents) => perAgent(agents, async (agent) => {
@@ -1104,10 +1095,6 @@ function createPrompter(interactive) {
       if (!interactive) return void 0;
       const value = unlessCancelled(await p.password({ message: `${name} (leave empty to skip)` }));
       return value || void 0;
-    },
-    async choice(message, choices, initial) {
-      if (!interactive) return initial;
-      return unlessCancelled(await p.select({ message, options: choices.map((c) => ({ value: c, label: c })), initialValue: initial }));
     }
   };
 }

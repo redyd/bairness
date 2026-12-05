@@ -5,7 +5,6 @@ import type { CatalogItem } from '../core/catalog.js';
 export interface Prompter {
   /** Returns undefined when the user skips or input is disabled. */
   secret(name: string): Promise<string | undefined>;
-  choice(message: string, choices: string[], initial: string): Promise<string>;
 }
 
 export interface InstallContext {

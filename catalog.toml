@@ -106,12 +106,6 @@ default = true
   [item.antigravity]
   url = "https://github.com/DietrichGebert/ponytail"
   plugin = "ponytail"
-  [item.setting]
-  file = "{home}/.config/ponytail/config.json"
-  key = "defaultMode"
-  prompt = "Default ponytail mode"
-  choices = ["lite", "full", "ultra"]
-  default = "lite"
 
 # ============================================================== MCP servers
 # claude mcp add -s user / codex mcp add / agy mcp add
