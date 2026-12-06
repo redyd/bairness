@@ -1,6 +1,6 @@
 ---
 name: ui-composition
-description: Build React / Next.js UI only by composing the primitives in components/ui (shadcn/ui or the project's design system); never hand-write new primitive components. Use when creating or modifying pages, screens, forms, dialogs, tables or any React component in a project that has a components/ui folder.
+description: Build React / Next.js UI only by composing the primitives in components/ui (shadcn/ui or the project's design system); never hand-write new primitive components. Use when creating or modifying pages, screens, forms, dialogs, tables or any React component in a project that has a components/ui folder. Also applies to any UI or landing page work, to avoid generic AI design slop.
 ---
 
 # UI composition
@@ -34,6 +34,33 @@ Primitives (Button, Input, Dialog, Card, Select, Table, Badge...) live in `compo
 - **No business logic in components**: call server actions, route handlers or use cases (see `clean-architecture`). Components handle display and user interaction.
 - **Reuse composed components** that already exist in the project before creating a new one.
 
+## No AI design slop
+
+These patterns mark a UI as AI-generated. Do not use them unless the user or the project's design system asks for them explicitly:
+
+1. Arrows on every button
+2. Little dots (`·`) between words
+3. Overused eyebrows (small uppercase label above each title)
+4. Cream / beige backgrounds
+5. One italic word in the headline
+6. Sparkle icons (✨)
+7. Everything wrapped in a card
+8. The word "quiet"
+9. Numbered sections (01, 02, 03)
+10. Pulsing green "live" dots
+11. Blurry glows behind the hero
+12. Instrument Serif (or any trendy serif) for headlines
+13. Colored left borders on cards or callouts
+14. Three icon cards in a row
+15. Pills / badges above the headline
+16. The word "real" ("real results", "real teams")
+17. Made-up stats ("10x faster", "99.9%", "10k+ users") without a source
+18. Two-word sentences used as punchlines
+19. Sections fading in on scroll
+20. Dithering effects
+
+Prefer the project's own visual language, real content and plain copy over decoration.
+
 ## Checklist before finishing
 
 - [ ] No file in `components/ui/` written by hand
@@ -41,3 +68,4 @@ Primitives (Button, Input, Dialog, Card, Select, Table, Badge...) live in `compo
 - [ ] No hardcoded color values or inline theme styles
 - [ ] New composed components sit in the right feature folder
 - [ ] No business rule inside a component
+- [ ] None of the AI design slop patterns above
