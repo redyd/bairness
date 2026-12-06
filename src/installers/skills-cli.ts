@@ -21,7 +21,8 @@ export async function addSkills(source: string, agents: AgentId[], skills: strin
 }
 
 export function removeSkills(names: string[], agents: AgentId[]): Promise<RunResult> {
-  return run('npx', [...SKILLS, 'remove', '-g', '-y', ...agentFlags(agents), ...names]);
+  // Names before the flags: -a is variadic in the skills CLI and would read them as agent names.
+  return run('npx', [...SKILLS, 'remove', ...names, '-g', '-y', ...agentFlags(agents)]);
 }
 
 /** Remove every skill tracked by the skills CLI for these agents. */
