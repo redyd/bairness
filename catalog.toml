@@ -19,10 +19,19 @@
 [[item]]
 id = "my-skills"
 type = "skill"
-name = "My skills (./skills)"
-description = "Your own skills: skills/<name>/SKILL.md in this repository"
-source = "{repo}/skills"
+name = "My skills (~/.bairness/skills)"
+description = "Your own skills, created with: bairness new-skill <name>"
+source = "{bairness_home}/skills"
 local = true
+default = true
+
+[[item]]
+id = "bairness-skills"
+type = "skill"
+name = "bairness skills"
+description = "clean-architecture, tdd, ui-composition (from the bairness repository)"
+source = "redyd/bairness"
+skills = ["clean-architecture", "tdd", "ui-composition"]
 default = true
 
 [[item]]

@@ -15,7 +15,7 @@ async function pickSkill(): Promise<string | undefined> {
 export function registerLocalSkills(program: Command, withGlobalOptions: (c: Command) => Command): void {
   program
     .command('new-skill <name>')
-    .description('create skills/<name>/SKILL.md from the template')
+    .description('create ~/.bairness/skills/<name>/SKILL.md from the template')
     .action((name: string) => {
       log.ok(createLocalSkill(name));
       log.info('Then: bairness install --items my-skills');
@@ -26,7 +26,7 @@ export function registerLocalSkills(program: Command, withGlobalOptions: (c: Com
     .action(async (name: string | undefined, options: GlobalOptions) => {
       applyGlobalOptions(options);
       const skill = name ?? (options.yes ? undefined : await pickSkill());
-      if (!skill) return log.info('No skill to delete (skills/ is empty, or nothing was chosen).');
+      if (!skill) return log.info('No skill to delete (~/.bairness/skills is empty, or nothing was chosen).');
       if (!(await confirm(options, `Delete the skill "${skill}"?`))) return;
 
       const state = loadState();

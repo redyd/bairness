@@ -2,6 +2,22 @@
   "name": "bairness",
   "version": "0.1.0",
   "description": "Setup CLI for AI coding agents (Claude Code, Codex, Antigravity): skills, plugins, MCP servers, tools and status line.",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "ai-agents",
+    "skills",
+    "mcp",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/redyd/bairness.git"
+  },
+  "homepage": "https://github.com/redyd/bairness#readme",
+  "bugs": "https://github.com/redyd/bairness/issues",
   "type": "module",
   "bin": {
     "bairness": "dist/cli.js"
@@ -9,7 +25,6 @@
   "files": [
     "dist",
     "catalog.toml",
-    "skills",
     "templates"
   ],
   "engines": {
@@ -19,7 +34,8 @@
     "bundle": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test test/*.test.ts"
+    "test": "node --import tsx --test test/*.test.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run bundle"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",

@@ -1,4 +1,4 @@
-/** Your own skills, in the repository's skills/ folder. */
+/** Your own skills, in ~/.bairness/skills (outside the package, so reinstalls and npx keep them). */
 import fs from 'node:fs';
 import path from 'node:path';
 import { detectInstalledAgents, type AgentId } from '../agents/index.js';

@@ -28,6 +28,7 @@ export const PATHS = {
   statuslineScript: path.join(BAIRNESS_HOME, 'statusline.mjs'),
   statuslineBuild: path.join(PACKAGE_ROOT, 'dist', 'statusline.mjs'),
   catalog: path.join(PACKAGE_ROOT, 'catalog.toml'),
-  localSkills: path.join(PACKAGE_ROOT, 'skills'),
+  localSkills: path.join(BAIRNESS_HOME, 'skills'),
+  prompts: path.join(PACKAGE_ROOT, 'templates', 'prompts'),
   skillTemplate: path.join(PACKAGE_ROOT, 'templates', 'skill', 'SKILL.md'),
 } as const;

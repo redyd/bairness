@@ -10,6 +10,7 @@ import { registerReset } from './commands/reset.js';
 import { registerUninstall } from './commands/uninstall.js';
 import { registerSelfUpdate } from './commands/self-update.js';
 import { registerUpdate } from './commands/update.js';
+import { registerPrompt } from './commands/prompt.js';
 
 const withGlobalOptions = (command: Command): Command =>
   command
@@ -32,6 +33,7 @@ registerStatusline(program, withGlobalOptions);
 registerStatus(program);
 registerList(program);
 registerLocalSkills(program, withGlobalOptions);
+registerPrompt(program);
 
 program.parseAsync().catch((error: Error) => {
   console.error(pc.red(`Error: ${error.message}`));

@@ -5,26 +5,20 @@ It installs skills, plugins, MCP servers, tools and a shared status line, and ca
 Works on Linux and Windows (Node.js 20+).
 
 ```bash
-npm install -g --prefix ~/.local --install-links --allow-git=all git+ssh://git@github.com/redyd/bairness.git   # then: bairness <command>
+npx bairness install          # one-off, nothing to install
+npm install -g bairness       # or keep it: then bairness <command>
 ```
-
-No sudo: it goes to `~/.local` (`~/.local/bin` must be on your PATH) and uses your own SSH key. `--install-links` is required: without it npm links to a temporary clone that it then deletes. `--allow-git=all` is required from npm 12, which blocks git installs by default. The built `dist/` is committed, so nothing is built at install time.
 
 ### Updating bairness
 
 ```bash
-bairness self-update                # latest main
-bairness self-update --ref v0.2.0   # a tag, branch or commit
+bairness self-update          # latest version from npm
+bairness self-update 0.2.0    # a given version
 bairness --version
 ```
 
-`self-update` reinstalls from the git repo, into `~/.local` when npm's global folder needs root.
-
-To publish a release: bump `version` in `package.json`, run `npm run bundle` (dist/ is committed), commit, `git tag v0.2.0 && git push --tags`.
+`self-update` installs into `~/.local` when npm's global folder needs root.
 `bairness update` updates what bairness installed (skills, plugins, tools), not bairness itself.
-
-Your own skills (`bairness new-skill`) live in the `skills/` folder of the installed package, which a reinstall replaces:
-write them in a clone of this repo and push them, or work from a clone (`npm install && npm link`).
 
 ## Commands
 
@@ -34,13 +28,14 @@ write them in a clone of this repo and push them, or work from a clone (`npm ins
 | `bairness install -y` | Same, non-interactive, with the defaults from `catalog.toml` |
 | `bairness install --reset` | Wipe the current local setup first, then install |
 | `bairness update` | Update everything bairness installed |
-| `bairness self-update [--ref v0.2.0]` | Update bairness itself from the git repo |
+| `bairness self-update [version]` | Update bairness itself from npm |
 | `bairness uninstall [--items a,b] [--purge-memory]` | Remove what bairness installed, restore the original status line |
 | `bairness reset` | Remove local skills, plugins, MCP servers and status lines (see below) |
 | `bairness statusline [--capture] [--remove]` | Install or remove only the status line |
 | `bairness status` | What bairness installed, per agent |
 | `bairness list` | The catalog |
-| `bairness new-skill <name>` | Create `skills/<name>/SKILL.md` from the template |
+| `bairness new-skill <name>` | Create `~/.bairness/skills/<name>/SKILL.md` from the template |
+| `bairness prompt [template]` | Build a ready-to-paste prompt (security audit, feature, bug fix, ...) |
 | `bairness remove-skill [name]` | Uninstall one of your skills and move its folder to `~/.bairness/backups/` |
 
 Common options: `-a claude,codex,antigravity`, `-y`, `--dry-run` (print commands, change nothing), `-v`.
@@ -61,11 +56,25 @@ Secrets such as `${API_KEY_21ST}` are read from the environment, or asked for; a
 ## Your own skills
 
 ```bash
-bairness new-skill clean-architecture   # creates skills/clean-architecture/SKILL.md
+bairness new-skill my-rules   # creates ~/.bairness/skills/my-rules/SKILL.md
 bairness install --items my-skills
 ```
 
-Skills are symlinked, so edits in `skills/` apply right away.
+They live in `~/.bairness/skills`, outside the package, so updates and `npx` keep them.
+Skills are symlinked, so edits apply right away.
+The skills in this repository's `skills/` folder (clean-architecture, tdd, ui-composition) install as `bairness-skills`, straight from GitHub.
+
+## Prompt templates
+
+```bash
+bairness prompt                  # menu
+bairness prompt bugfix           # one template
+bairness prompt --list
+```
+
+It asks a few questions and prints a prompt to paste into your agent. Each template names the skills and tools bairness installs
+(security-audit, tdd, clean-architecture, impeccable, agent-browser, context7, opensrc...), so the agent uses them.
+Templates: `security-audit`, `feature`, `bugfix`, `review`, `refactor`, `ui`. Add one: a Markdown file in [`templates/prompts/`](templates/prompts).
 `bairness remove-skill <name>` (or no name, for a menu) uninstalls it from every agent and moves the folder to `~/.bairness/backups/`.
 
 ## Status line
@@ -116,7 +125,16 @@ Adding an agent means writing one adapter in `src/agents/` and registering it in
 ## Development
 
 ```bash
-npm run bundle     # dist/cli.js + dist/statusline.mjs (not "build": npm would then rebuild on git installs)
+npm install && npm link   # run your clone as `bairness`
+npm run bundle     # dist/cli.js + dist/statusline.mjs
 npm test           # unit tests (TOML editing, status line, catalog)
 npm run typecheck
 ```
+
+## Publishing
+
+Bump `version` in `package.json`, then `npm publish` (it type-checks, tests and bundles first), and `git tag v0.2.0 && git push --tags`.
+
+## License
+
+MIT

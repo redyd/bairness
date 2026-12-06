@@ -29,7 +29,7 @@ export function applyGlobalOptions(options: GlobalOptions): void {
 }
 
 /** Exit cleanly when the user cancels a prompt (Ctrl+C / Esc). */
-function unlessCancelled<T>(value: T): Exclude<T, symbol> {
+export function unlessCancelled<T>(value: T): Exclude<T, symbol> {
   if (p.isCancel(value)) {
     p.cancel('Cancelled.');
     process.exit(1);
