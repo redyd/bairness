@@ -1,5 +1,5 @@
 /** Thin wrapper around the `npx skills` CLI (vercel-labs/skills). */
-import { AGENTS, type AgentId } from '../agents/index.js';
+import { AGENTS, detectInstalledAgents, type AgentId } from '../agents/index.js';
 import { parseJson, run, type RunResult } from '../core/exec.js';
 import { IS_WINDOWS } from '../core/paths.js';
 
@@ -20,14 +20,23 @@ export async function addSkills(source: string, agents: AgentId[], skills: strin
   return result;
 }
 
-export function removeSkills(names: string[], agents: AgentId[]): Promise<RunResult> {
+/**
+ * -a for a partial removal only: with -a the skills CLI keeps the shared ~/.agents/skills folder
+ * (read by Codex and others), so removing from every installed agent must go without it.
+ */
+async function removeFlags(agents: AgentId[]): Promise<string[]> {
+  const installed = await detectInstalledAgents();
+  return installed.every((a) => agents.includes(a)) ? [] : agentFlags(agents);
+}
+
+export async function removeSkills(names: string[], agents: AgentId[]): Promise<RunResult> {
   // Names before the flags: -a is variadic in the skills CLI and would read them as agent names.
-  return run('npx', [...SKILLS, 'remove', ...names, '-g', '-y', ...agentFlags(agents)]);
+  return run('npx', [...SKILLS, 'remove', ...names, '-g', '-y', ...(await removeFlags(agents))]);
 }
 
 /** Remove every skill tracked by the skills CLI for these agents. */
-export function removeAllTrackedSkills(agents: AgentId[]): Promise<RunResult> {
-  return run('npx', [...SKILLS, 'remove', '-g', '-y', '--skill', '*', ...agentFlags(agents)]);
+export async function removeAllTrackedSkills(agents: AgentId[]): Promise<RunResult> {
+  return run('npx', [...SKILLS, 'remove', '-g', '-y', '--skill', '*', ...(await removeFlags(agents))]);
 }
 
 export function updateAllSkills(): Promise<RunResult> {
