@@ -1,6 +1,6 @@
 {
   "name": "bairness",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Setup CLI for AI coding agents (Claude Code, Codex, Antigravity): skills, plugins, MCP servers, tools and status line.",
   "keywords": [
     "claude-code",
