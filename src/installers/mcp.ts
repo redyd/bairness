@@ -5,6 +5,7 @@ import type { McpServer } from '../agents/types.js';
 import type { McpItem } from '../core/catalog.js';
 import { execSettings, failureReason } from '../core/exec.js';
 import { envRefs, expandPaths, fillEnvRefs, soleEnvRef } from '../core/template.js';
+import { globalBinCommand, globalPrefixArgs, npmInstallGlobal, npmUninstallGlobal, pathNote } from './npm-global.js';
 import { outcome, perAgent, type InstallContext, type Installer, type Outcome } from './types.js';
 
 const BEARER_REF = /^Bearer \$\{([A-Z0-9_]+)\}$/;
@@ -16,10 +17,18 @@ const requiredSecrets = (item: McpItem): string[] => [...new Set(Object.values(i
  * Build the server definition for one agent. Agents that read env vars at
  * launch get references; the others get the secret values written in.
  */
-function buildServer(item: McpItem, agent: AgentAdapter, secrets: Record<string, string>): McpServer {
+function buildServer(item: McpItem, agent: AgentAdapter, secrets: Record<string, string>, prefixArgs: string[]): McpServer {
   if (item.command) {
     const env = Object.fromEntries(Object.entries(item.env ?? {}).map(([k, v]) => [k, expandPaths(v)]));
-    return { name: item.id, transport: 'stdio', command: item.command, args: (item.args ?? []).map(expandPaths), env };
+    const command = item.npm ? globalBinCommand(item.command, prefixArgs) : item.command;
+    return {
+      name: item.id,
+      transport: 'stdio',
+      command,
+      args: (item.args ?? []).map(expandPaths),
+      env,
+      windowsCmd: Boolean(item.npm),
+    };
   }
 
   const server: Extract<McpServer, { transport: 'http' }> = { name: item.id, transport: 'http', url: item.url!, headers: {}, envHeaders: {} };
@@ -57,12 +66,25 @@ async function install(item: McpItem, agents: AgentId[], ctx: InstallContext): P
     return outcome({ notes: [`Skipped: set ${missing.join(', ')} and run bairness install --items ${item.id}`] });
   }
 
+  let prefixArgs: string[] = [];
+  if (item.npm) {
+    prefixArgs = await globalPrefixArgs();
+    const npm = await npmInstallGlobal(item.npm, prefixArgs);
+    if (!npm.ok) return outcome({ failed: [{ reason: `npm install -g ${item.npm}: ${failureReason(npm)}` }] });
+  }
+
   const result = await perAgent(agents, async (agentId) => {
     const agent = AGENTS[agentId];
     await agent.removeMcpServer(item.id); // replace any previous definition
-    const r = await agent.addMcpServer(buildServer(item, agent, values));
+    const r = await agent.addMcpServer(buildServer(item, agent, values, prefixArgs));
     return { ok: r.ok, reason: failureReason(r) };
   });
+
+  if (item.npm) {
+    const note = pathNote(prefixArgs);
+    if (note) result.notes.push(note);
+    result.meta = { prefixArgs };
+  }
 
   const envAgents = result.succeeded.filter((a) => AGENTS[a].mcpHeadersFromEnv);
   const secrets = requiredSecrets(item);
@@ -74,10 +96,17 @@ async function install(item: McpItem, agents: AgentId[], ctx: InstallContext): P
 
 export const mcpInstaller: Installer<McpItem> = {
   install,
-  update: install, // re-apply the catalog definition
-  remove: (item, agents) =>
-    perAgent(agents, async (agent) => {
+  update: install, // reinstall @latest (when npm-backed) and re-apply the catalog definition
+  async remove(item, agents, meta) {
+    const result = await perAgent(agents, async (agent) => {
       const r = await AGENTS[agent].removeMcpServer(item.id);
       return { ok: r.ok, reason: failureReason(r) };
-    }),
+    });
+    if (item.npm) {
+      const prefixArgs = (meta?.prefixArgs as string[] | undefined) ?? (await globalPrefixArgs());
+      const npm = await npmUninstallGlobal(item.npm, prefixArgs);
+      if (!npm.ok) result.notes.push(`npm uninstall -g ${item.npm}: ${failureReason(npm)}`);
+    }
+    return result;
+  },
 };

@@ -117,15 +117,16 @@ default = true
   plugin = "ponytail"
 
 # ============================================================== MCP servers
-# claude mcp add -s user / codex mcp add / agy mcp add
+# Optional npm package is installed globally (into ~/.local when needed),
+# then registered with claude mcp add -s user / codex mcp add / agy mcp add.
 
 [[item]]
 id = "context7"
 type = "mcp"
 name = "context7"
 description = "Up-to-date library documentation"
-command = "npx"
-args = ["-y", "@upstash/context7-mcp"]
+npm = "@upstash/context7-mcp"
+command = "context7-mcp"
 default = true
 
 [[item]]
@@ -133,8 +134,8 @@ id = "memory"
 type = "mcp"
 name = "memory (shared)"
 description = "Persistent memory shared by all agents (~/.bairness/memory.jsonl)"
-command = "npx"
-args = ["-y", "@modelcontextprotocol/server-memory"]
+npm = "@modelcontextprotocol/server-memory"
+command = "mcp-server-memory"
 env = { MEMORY_FILE_PATH = "{bairness_home}/memory.jsonl" }
 default = true
 

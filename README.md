@@ -48,7 +48,7 @@ Everything installable lives in [`catalog.toml`](catalog.toml). Four item types:
 |---|---|
 | `skill` | `npx skills add <source> -g -a <agents>` (symlinks; copies on Windows when symlinks fail, or with `--copy`) |
 | `plugin` | Native plugin commands, for items that ship hooks |
-| `mcp` | `claude mcp add -s user`, `codex mcp add`, `agy mcp add` |
+| `mcp` | Optional `npm install -g` (into `~/.local` when needed), then `claude mcp add -s user`, `codex mcp add`, `agy mcp add` |
 | `tool` | `npm install -g` (into `~/.local` when the global folder needs root), a post-install step, then its skill |
 
 Secrets such as `${API_KEY_21ST}` are read from the environment, or asked for; an MCP server whose secret is missing is skipped. Codex reads them from the environment at launch, so they are never written to its config.
@@ -74,7 +74,7 @@ bairness prompt --list
 
 It asks a few questions and prints a prompt to paste into your agent. Each template names the skills and tools bairness installs
 (security-audit, tdd, clean-architecture, impeccable, agent-browser, context7, opensrc...), so the agent uses them.
-Templates: `security-audit`, `feature`, `bugfix`, `review`, `refactor`, `ui`. Add one: a Markdown file in [`templates/prompts/`](templates/prompts).
+Templates: `security-audit`, `feature`, `bugfix`, `review`, `edge-cases`, `refactor`, `ui`. Add one: a Markdown file in [`templates/prompts/`](templates/prompts).
 `bairness remove-skill <name>` (or no name, for a menu) uninstalls it from every agent and moves the folder to `~/.bairness/backups/`.
 
 ## Status line

@@ -6,9 +6,9 @@ export function okIfAlreadyDone(result: RunResult): RunResult {
   return !result.ok && /already/i.test(result.stderr + result.stdout) ? { ...result, ok: true } : result;
 }
 
-/** On Windows, `npx`-style launchers are .cmd files that some agents can only start through cmd. */
-export function windowsSafeCommand(command: string, args: string[]): [string, string[]] {
-  const needsShell = IS_WINDOWS && ['npx', 'npm', 'pnpm', 'bunx', 'yarn'].includes(command);
+/** On Windows, npm/npx launchers and global npm bins are .cmd files that some agents can only start through cmd. */
+export function windowsSafeCommand(command: string, args: string[], forceCmd = false): [string, string[]] {
+  const needsShell = IS_WINDOWS && (forceCmd || ['npx', 'npm', 'pnpm', 'bunx', 'yarn'].includes(command));
   return needsShell ? ['cmd', ['/c', command, ...args]] : [command, args];
 }
 

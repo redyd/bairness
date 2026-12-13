@@ -41,6 +41,8 @@ export interface PluginItem extends BaseItem {
 
 export interface McpItem extends BaseItem {
   type: 'mcp';
+  /** Optional npm package installed globally before registering the server (avoids npx cache issues). */
+  npm?: string;
   command?: string;
   args?: string[];
   env?: Record<string, string>;
@@ -87,6 +89,7 @@ function validate(items: CatalogItem[]): void {
       if (!AGENT_IDS.includes(agent)) throw new Error(`${where}: unknown agent "${agent}"`);
     }
     if (item.type === 'mcp' && !item.command === !item.url) throw new Error(`${where}: set exactly one of "command" or "url"`);
+    if (item.type === 'mcp' && item.npm && !item.command) throw new Error(`${where}: "npm" requires "command"`);
     if (item.type === 'skill' && !item.source) throw new Error(`${where}: "source" is required`);
     if (item.type === 'tool' && !item.npm) throw new Error(`${where}: "npm" is required`);
   }

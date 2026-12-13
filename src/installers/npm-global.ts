@@ -29,6 +29,11 @@ export async function globalPrefixArgs(): Promise<string[]> {
   return ['--prefix', USER_PREFIX];
 }
 
+/** Full path to a global bin when installed under ~/.local, or the bare name otherwise. */
+export function globalBinCommand(bin: string, prefixArgs: string[]): string {
+  return prefixArgs.length > 0 ? path.join(USER_PREFIX, 'bin', bin) : bin;
+}
+
 /** A note when packages went to ~/.local but ~/.local/bin is not on PATH. */
 export function pathNote(prefixArgs: string[]): string | undefined {
   if (prefixArgs.length === 0) return undefined;

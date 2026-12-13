@@ -6,7 +6,7 @@ export type AgentId = (typeof AGENT_IDS)[number];
 
 /** An MCP server, resolved from the catalog (paths expanded, secrets filled). */
 export type McpServer =
-  | { name: string; transport: 'stdio'; command: string; args: string[]; env: Record<string, string> }
+  | { name: string; transport: 'stdio'; command: string; args: string[]; env: Record<string, string>; windowsCmd?: boolean }
   | {
       name: string;
       transport: 'http';

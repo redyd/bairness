@@ -40,7 +40,7 @@ export const claude: AgentAdapter = {
     if (server.transport === 'http') {
       return run('claude', ['mcp', 'add', '-s', 'user', '--transport', 'http', server.name, server.url, ...headerFlags('-H', server.headers)]);
     }
-    const [command, args] = windowsSafeCommand(server.command, server.args);
+    const [command, args] = windowsSafeCommand(server.command, server.args, server.windowsCmd);
     return run('claude', ['mcp', 'add', '-s', 'user', server.name, ...envFlags('-e', server.env), '--', command, ...args]);
   },
   removeMcpServer: (name) => run('claude', ['mcp', 'remove', '-s', 'user', name]),
